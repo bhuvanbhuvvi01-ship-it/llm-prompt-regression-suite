@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-err: var(--err);
+}
+
+:root {
+  --bg: #f7f7f8;
+  --surface: #ffffff;
+  --surface-2: #f1f1f3;
+  --border: #e4e4e8;
+  --fg: #18181b;
+  --muted: #6b6b76;
+  --accent: #2563eb;
+  --accent-fg: #ffffff;
+  --ok: #059669;
+  --warn: #d97706;
+  --err: #dc2626;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0b0b0e;
+  --surface: #131317;
+  --surface-2: #1b1b21;
+  --border: #27272f;
+  --fg: #ececf1;
+  --muted: #9393a1;
+  --accent: #60a5fa;
+  --accent-fg: #0b0b0e;
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --err: #f87171;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* Categorical series colors (one per model), tuned for both themes. */
+:root {
+  --c1: #2563eb;
+  --c2: #d97706;
+  --c3: #7c3aed;
+  --c4: #0d9488;
+  --c5: #db2777;
+  --diff-del: color-mix(in srgb, var(--err) 16%, transparent);
+  --diff-ins: color-mix(in srgb, var(--ok) 18%, transparent);
+}
+
+.dark {
+  --c1: #60a5fa;
+  --c2: #fbbf24;
+  --c3: #a78bfa;
+  --c4: #2dd4bf;
+  --c5: #f472b6;
+}
+
+.diff-del {
+  background: var(--diff-del);
+  color: var(--err);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--err) 50%, transparent);
+  border-radius: 3px;
+}
+
+.diff-ins {
+  background: var(--diff-ins);
+  color: var(--ok);
+  border-radius: 3px;
+}
