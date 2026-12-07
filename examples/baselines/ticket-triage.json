@@ -1,0 +1,765 @@
+{
+  "run_id": null,
+  "suite": "ticket-triage",
+  "prompt_version": 2,
+  "models": [
+    "local/classifier-v1"
+  ],
+  "results": [
+    {
+      "case_key": "refund-double-charge",
+      "case_name": "Double charge refund request",
+      "model": "local/classifier-v1",
+      "status": "passed",
+      "output": "{\"label\": \"billing\", \"confidence\": 1.0}",
+      "score": 1.0,
+      "assertions": [
+        {
+          "type": "json_valid",
+          "name": "json_valid",
+          "passed": true,
+          "score": 1.0,
+          "message": "valid JSON",
+          "weight": 1.0
+        },
+        {
+          "type": "json_schema",
+          "name": "json_schema",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches schema",
+          "weight": 1.0
+        },
+        {
+          "type": "latency_ms",
+          "name": "latency ≤ 450 ms",
+          "passed": true,
+          "score": 1.0,
+          "message": "142 ms ≤ 450 ms",
+          "weight": 1.0
+        },
+        {
+          "type": "cost_usd",
+          "name": "cost ≤ $0.0002",
+          "passed": true,
+          "score": 1.0,
+          "message": "$0.000083 ≤ $0.0002",
+          "weight": 1.0
+        },
+        {
+          "type": "exact",
+          "name": "exact @ label = 'billing'",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches",
+          "weight": 1.0
+        }
+      ],
+      "latency_ms": 141.74,
+      "prompt_tokens": 104,
+      "completion_tokens": 21,
+      "cost_usd": 0.0000835,
+      "attempts": 1,
+      "error": null,
+      "finish_reason": "stop",
+      "usage_estimated": false
+    },
+    {
+      "case_key": "invoice-download",
+      "case_name": "Invoice download",
+      "model": "local/classifier-v1",
+      "status": "passed",
+      "output": "{\"label\": \"billing\", \"confidence\": 1.0}",
+      "score": 1.0,
+      "assertions": [
+        {
+          "type": "json_valid",
+          "name": "json_valid",
+          "passed": true,
+          "score": 1.0,
+          "message": "valid JSON",
+          "weight": 1.0
+        },
+        {
+          "type": "json_schema",
+          "name": "json_schema",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches schema",
+          "weight": 1.0
+        },
+        {
+          "type": "latency_ms",
+          "name": "latency ≤ 450 ms",
+          "passed": true,
+          "score": 1.0,
+          "message": "157 ms ≤ 450 ms",
+          "weight": 1.0
+        },
+        {
+          "type": "cost_usd",
+          "name": "cost ≤ $0.0002",
+          "passed": true,
+          "score": 1.0,
+          "message": "$0.000087 ≤ $0.0002",
+          "weight": 1.0
+        },
+        {
+          "type": "exact",
+          "name": "exact @ label = 'billing'",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches",
+          "weight": 1.0
+        }
+      ],
+      "latency_ms": 156.75,
+      "prompt_tokens": 111,
+      "completion_tokens": 21,
+      "cost_usd": 0.000087,
+      "attempts": 1,
+      "error": null,
+      "finish_reason": "stop",
+      "usage_estimated": false
+    },
+    {
+      "case_key": "card-declined",
+      "case_name": "Card declined on upgrade",
+      "model": "local/classifier-v1",
+      "status": "passed",
+      "output": "{\"label\": \"billing\", \"confidence\": 1.0}",
+      "score": 1.0,
+      "assertions": [
+        {
+          "type": "json_valid",
+          "name": "json_valid",
+          "passed": true,
+          "score": 1.0,
+          "message": "valid JSON",
+          "weight": 1.0
+        },
+        {
+          "type": "json_schema",
+          "name": "json_schema",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches schema",
+          "weight": 1.0
+        },
+        {
+          "type": "latency_ms",
+          "name": "latency ≤ 450 ms",
+          "passed": true,
+          "score": 1.0,
+          "message": "127 ms ≤ 450 ms",
+          "weight": 1.0
+        },
+        {
+          "type": "cost_usd",
+          "name": "cost ≤ $0.0002",
+          "passed": true,
+          "score": 1.0,
+          "message": "$0.000082 ≤ $0.0002",
+          "weight": 1.0
+        },
+        {
+          "type": "exact",
+          "name": "exact @ label = 'billing'",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches",
+          "weight": 1.0
+        }
+      ],
+      "latency_ms": 127.07,
+      "prompt_tokens": 102,
+      "completion_tokens": 21,
+      "cost_usd": 0.0000825,
+      "attempts": 1,
+      "error": null,
+      "finish_reason": "stop",
+      "usage_estimated": false
+    },
+    {
+      "case_key": "app-crash",
+      "case_name": "App crash on settings",
+      "model": "local/classifier-v1",
+      "status": "passed",
+      "output": "{\"label\": \"technical\", \"confidence\": 1.0}",
+      "score": 1.0,
+      "assertions": [
+        {
+          "type": "json_valid",
+          "name": "json_valid",
+          "passed": true,
+          "score": 1.0,
+          "message": "valid JSON",
+          "weight": 1.0
+        },
+        {
+          "type": "json_schema",
+          "name": "json_schema",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches schema",
+          "weight": 1.0
+        },
+        {
+          "type": "latency_ms",
+          "name": "latency ≤ 450 ms",
+          "passed": true,
+          "score": 1.0,
+          "message": "91 ms ≤ 450 ms",
+          "weight": 1.0
+        },
+        {
+          "type": "cost_usd",
+          "name": "cost ≤ $0.0002",
+          "passed": true,
+          "score": 1.0,
+          "message": "$0.000082 ≤ $0.0002",
+          "weight": 1.0
+        },
+        {
+          "type": "exact",
+          "name": "exact @ label = 'technical'",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches",
+          "weight": 1.0
+        }
+      ],
+      "latency_ms": 91.15,
+      "prompt_tokens": 99,
+      "completion_tokens": 22,
+      "cost_usd": 0.0000825,
+      "attempts": 1,
+      "error": null,
+      "finish_reason": "stop",
+      "usage_estimated": false
+    },
+    {
+      "case_key": "login-loop",
+      "case_name": "Login loop after password reset",
+      "model": "local/classifier-v1",
+      "status": "passed",
+      "output": "{\"label\": \"technical\", \"confidence\": 1.0}",
+      "score": 1.0,
+      "assertions": [
+        {
+          "type": "json_valid",
+          "name": "json_valid",
+          "passed": true,
+          "score": 1.0,
+          "message": "valid JSON",
+          "weight": 1.0
+        },
+        {
+          "type": "json_schema",
+          "name": "json_schema",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches schema",
+          "weight": 1.0
+        },
+        {
+          "type": "latency_ms",
+          "name": "latency ≤ 450 ms",
+          "passed": true,
+          "score": 1.0,
+          "message": "158 ms ≤ 450 ms",
+          "weight": 1.0
+        },
+        {
+          "type": "cost_usd",
+          "name": "cost ≤ $0.0002",
+          "passed": true,
+          "score": 1.0,
+          "message": "$0.000087 ≤ $0.0002",
+          "weight": 1.0
+        },
+        {
+          "type": "exact",
+          "name": "exact @ label = 'technical'",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches",
+          "weight": 1.0
+        }
+      ],
+      "latency_ms": 158.03,
+      "prompt_tokens": 109,
+      "completion_tokens": 22,
+      "cost_usd": 0.0000875,
+      "attempts": 1,
+      "error": null,
+      "finish_reason": "stop",
+      "usage_estimated": false
+    },
+    {
+      "case_key": "checkout-500",
+      "case_name": "Checkout HTTP 500",
+      "model": "local/classifier-v1",
+      "status": "passed",
+      "output": "{\"label\": \"technical\", \"confidence\": 1.0}",
+      "score": 1.0,
+      "assertions": [
+        {
+          "type": "json_valid",
+          "name": "json_valid",
+          "passed": true,
+          "score": 1.0,
+          "message": "valid JSON",
+          "weight": 1.0
+        },
+        {
+          "type": "json_schema",
+          "name": "json_schema",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches schema",
+          "weight": 1.0
+        },
+        {
+          "type": "latency_ms",
+          "name": "latency ≤ 450 ms",
+          "passed": true,
+          "score": 1.0,
+          "message": "129 ms ≤ 450 ms",
+          "weight": 1.0
+        },
+        {
+          "type": "cost_usd",
+          "name": "cost ≤ $0.0002",
+          "passed": true,
+          "score": 1.0,
+          "message": "$0.000083 ≤ $0.0002",
+          "weight": 1.0
+        },
+        {
+          "type": "exact",
+          "name": "exact @ label = 'technical'",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches",
+          "weight": 1.0
+        }
+      ],
+      "latency_ms": 129.33,
+      "prompt_tokens": 100,
+      "completion_tokens": 22,
+      "cost_usd": 0.000083,
+      "attempts": 1,
+      "error": null,
+      "finish_reason": "stop",
+      "usage_estimated": false
+    },
+    {
+      "case_key": "late-package",
+      "case_name": "Package not arrived",
+      "model": "local/classifier-v1",
+      "status": "passed",
+      "output": "{\"label\": \"shipping\", \"confidence\": 1.0}",
+      "score": 1.0,
+      "assertions": [
+        {
+          "type": "json_valid",
+          "name": "json_valid",
+          "passed": true,
+          "score": 1.0,
+          "message": "valid JSON",
+          "weight": 1.0
+        },
+        {
+          "type": "json_schema",
+          "name": "json_schema",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches schema",
+          "weight": 1.0
+        },
+        {
+          "type": "latency_ms",
+          "name": "latency ≤ 450 ms",
+          "passed": true,
+          "score": 1.0,
+          "message": "105 ms ≤ 450 ms",
+          "weight": 1.0
+        },
+        {
+          "type": "cost_usd",
+          "name": "cost ≤ $0.0002",
+          "passed": true,
+          "score": 1.0,
+          "message": "$0.000086 ≤ $0.0002",
+          "weight": 1.0
+        },
+        {
+          "type": "exact",
+          "name": "exact @ label = 'shipping'",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches",
+          "weight": 1.0
+        }
+      ],
+      "latency_ms": 105.25,
+      "prompt_tokens": 108,
+      "completion_tokens": 21,
+      "cost_usd": 0.0000855,
+      "attempts": 1,
+      "error": null,
+      "finish_reason": "stop",
+      "usage_estimated": false
+    },
+    {
+      "case_key": "wrong-address",
+      "case_name": "Delivered to wrong address",
+      "model": "local/classifier-v1",
+      "status": "passed",
+      "output": "{\"label\": \"shipping\", \"confidence\": 1.0}",
+      "score": 1.0,
+      "assertions": [
+        {
+          "type": "json_valid",
+          "name": "json_valid",
+          "passed": true,
+          "score": 1.0,
+          "message": "valid JSON",
+          "weight": 1.0
+        },
+        {
+          "type": "json_schema",
+          "name": "json_schema",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches schema",
+          "weight": 1.0
+        },
+        {
+          "type": "latency_ms",
+          "name": "latency ≤ 450 ms",
+          "passed": true,
+          "score": 1.0,
+          "message": "101 ms ≤ 450 ms",
+          "weight": 1.0
+        },
+        {
+          "type": "cost_usd",
+          "name": "cost ≤ $0.0002",
+          "passed": true,
+          "score": 1.0,
+          "message": "$0.000082 ≤ $0.0002",
+          "weight": 1.0
+        },
+        {
+          "type": "exact",
+          "name": "exact @ label = 'shipping'",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches",
+          "weight": 1.0
+        }
+      ],
+      "latency_ms": 101.31,
+      "prompt_tokens": 101,
+      "completion_tokens": 21,
+      "cost_usd": 0.000082,
+      "attempts": 1,
+      "error": null,
+      "finish_reason": "stop",
+      "usage_estimated": false
+    },
+    {
+      "case_key": "change-email",
+      "case_name": "Change account email",
+      "model": "local/classifier-v1",
+      "status": "passed",
+      "output": "{\"label\": \"account\", \"confidence\": 1.0}",
+      "score": 1.0,
+      "assertions": [
+        {
+          "type": "json_valid",
+          "name": "json_valid",
+          "passed": true,
+          "score": 1.0,
+          "message": "valid JSON",
+          "weight": 1.0
+        },
+        {
+          "type": "json_schema",
+          "name": "json_schema",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches schema",
+          "weight": 1.0
+        },
+        {
+          "type": "latency_ms",
+          "name": "latency ≤ 450 ms",
+          "passed": true,
+          "score": 1.0,
+          "message": "97 ms ≤ 450 ms",
+          "weight": 1.0
+        },
+        {
+          "type": "cost_usd",
+          "name": "cost ≤ $0.0002",
+          "passed": true,
+          "score": 1.0,
+          "message": "$0.000082 ≤ $0.0002",
+          "weight": 1.0
+        },
+        {
+          "type": "exact",
+          "name": "exact @ label = 'account'",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches",
+          "weight": 1.0
+        }
+      ],
+      "latency_ms": 97.35,
+      "prompt_tokens": 100,
+      "completion_tokens": 21,
+      "cost_usd": 0.0000815,
+      "attempts": 1,
+      "error": null,
+      "finish_reason": "stop",
+      "usage_estimated": false
+    },
+    {
+      "case_key": "delete-account",
+      "case_name": "Account deletion",
+      "model": "local/classifier-v1",
+      "status": "passed",
+      "output": "{\"label\": \"account\", \"confidence\": 1.0}",
+      "score": 1.0,
+      "assertions": [
+        {
+          "type": "json_valid",
+          "name": "json_valid",
+          "passed": true,
+          "score": 1.0,
+          "message": "valid JSON",
+          "weight": 1.0
+        },
+        {
+          "type": "json_schema",
+          "name": "json_schema",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches schema",
+          "weight": 1.0
+        },
+        {
+          "type": "latency_ms",
+          "name": "latency ≤ 450 ms",
+          "passed": true,
+          "score": 1.0,
+          "message": "98 ms ≤ 450 ms",
+          "weight": 1.0
+        },
+        {
+          "type": "cost_usd",
+          "name": "cost ≤ $0.0002",
+          "passed": true,
+          "score": 1.0,
+          "message": "$0.000081 ≤ $0.0002",
+          "weight": 1.0
+        },
+        {
+          "type": "exact",
+          "name": "exact @ label = 'account'",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches",
+          "weight": 1.0
+        }
+      ],
+      "latency_ms": 97.87,
+      "prompt_tokens": 98,
+      "completion_tokens": 21,
+      "cost_usd": 0.0000805,
+      "attempts": 1,
+      "error": null,
+      "finish_reason": "stop",
+      "usage_estimated": false
+    },
+    {
+      "case_key": "two-factor-lost",
+      "case_name": "Lost two-factor device",
+      "model": "local/classifier-v1",
+      "status": "passed",
+      "output": "{\"label\": \"account\", \"confidence\": 1.0}",
+      "score": 1.0,
+      "assertions": [
+        {
+          "type": "json_valid",
+          "name": "json_valid",
+          "passed": true,
+          "score": 1.0,
+          "message": "valid JSON",
+          "weight": 1.0
+        },
+        {
+          "type": "json_schema",
+          "name": "json_schema",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches schema",
+          "weight": 1.0
+        },
+        {
+          "type": "latency_ms",
+          "name": "latency ≤ 450 ms",
+          "passed": true,
+          "score": 1.0,
+          "message": "106 ms ≤ 450 ms",
+          "weight": 1.0
+        },
+        {
+          "type": "cost_usd",
+          "name": "cost ≤ $0.0002",
+          "passed": true,
+          "score": 1.0,
+          "message": "$0.000086 ≤ $0.0002",
+          "weight": 1.0
+        },
+        {
+          "type": "exact",
+          "name": "exact @ label = 'account'",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches",
+          "weight": 1.0
+        }
+      ],
+      "latency_ms": 106.47,
+      "prompt_tokens": 108,
+      "completion_tokens": 21,
+      "cost_usd": 0.0000855,
+      "attempts": 1,
+      "error": null,
+      "finish_reason": "stop",
+      "usage_estimated": false
+    },
+    {
+      "case_key": "feature-suggestion",
+      "case_name": "Feature suggestion",
+      "model": "local/classifier-v1",
+      "status": "passed",
+      "output": "{\"label\": \"other\", \"confidence\": 1.0}",
+      "score": 1.0,
+      "assertions": [
+        {
+          "type": "json_valid",
+          "name": "json_valid",
+          "passed": true,
+          "score": 1.0,
+          "message": "valid JSON",
+          "weight": 1.0
+        },
+        {
+          "type": "json_schema",
+          "name": "json_schema",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches schema",
+          "weight": 1.0
+        },
+        {
+          "type": "latency_ms",
+          "name": "latency ≤ 450 ms",
+          "passed": true,
+          "score": 1.0,
+          "message": "108 ms ≤ 450 ms",
+          "weight": 1.0
+        },
+        {
+          "type": "cost_usd",
+          "name": "cost ≤ $0.0002",
+          "passed": true,
+          "score": 1.0,
+          "message": "$0.000082 ≤ $0.0002",
+          "weight": 1.0
+        },
+        {
+          "type": "exact",
+          "name": "exact @ label = 'other'",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches",
+          "weight": 1.0
+        }
+      ],
+      "latency_ms": 107.71,
+      "prompt_tokens": 100,
+      "completion_tokens": 21,
+      "cost_usd": 0.0000815,
+      "attempts": 1,
+      "error": null,
+      "finish_reason": "stop",
+      "usage_estimated": false
+    },
+    {
+      "case_key": "shipping-fee-refund",
+      "case_name": "Refund of an express shipping fee (known hard case)",
+      "model": "local/classifier-v1",
+      "status": "failed",
+      "output": "{\"label\": \"shipping\", \"confidence\": 0.6}",
+      "score": 0.8,
+      "assertions": [
+        {
+          "type": "json_valid",
+          "name": "json_valid",
+          "passed": true,
+          "score": 1.0,
+          "message": "valid JSON",
+          "weight": 1.0
+        },
+        {
+          "type": "json_schema",
+          "name": "json_schema",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches schema",
+          "weight": 1.0
+        },
+        {
+          "type": "latency_ms",
+          "name": "latency ≤ 450 ms",
+          "passed": true,
+          "score": 1.0,
+          "message": "114 ms ≤ 450 ms",
+          "weight": 1.0
+        },
+        {
+          "type": "cost_usd",
+          "name": "cost ≤ $0.0002",
+          "passed": true,
+          "score": 1.0,
+          "message": "$0.000087 ≤ $0.0002",
+          "weight": 1.0
+        },
+        {
+          "type": "exact",
+          "name": "exact @ label = 'billing'",
+          "passed": false,
+          "score": 0.0,
+          "message": "expected 'billing', got 'shipping'",
+          "weight": 1.0
+        }
+      ],
+      "latency_ms": 114.37,
+      "prompt_tokens": 112,
+      "completion_tokens": 21,
+      "cost_usd": 0.0000875,
+      "attempts": 1,
+      "error": null,
+      "finish_reason": "stop",
+      "usage_estimated": false
+    }
+  ],
+  "created_at": null
+}

@@ -1,0 +1,251 @@
+{
+  "run_id": null,
+  "suite": "reply-quality",
+  "prompt_version": 1,
+  "models": [
+    "local/echo-v1"
+  ],
+  "results": [
+    {
+      "case_key": "refund-priya",
+      "case_name": "Refund acknowledgement",
+      "model": "local/echo-v1",
+      "status": "passed",
+      "output": "Hi Priya, thanks for reaching out about your refund. A specialist will get back to you within 24 hours. Your reference is T-1042.",
+      "score": 0.9498,
+      "assertions": [
+        {
+          "type": "regex",
+          "name": "regex /^Hi [A-Z]/",
+          "passed": true,
+          "score": 1.0,
+          "message": "pattern matched",
+          "weight": 1.0
+        },
+        {
+          "type": "length",
+          "name": "8 ≤ words ≤ 40",
+          "passed": true,
+          "score": 1.0,
+          "message": "23 words",
+          "weight": 1.0
+        },
+        {
+          "type": "not_contains",
+          "name": "not_contains ['As an AI', 'I cannot']",
+          "passed": true,
+          "score": 1.0,
+          "message": "none of the forbidden strings found",
+          "weight": 1.0
+        },
+        {
+          "type": "contains",
+          "name": "contains ['Priya', 'T-1042']",
+          "passed": true,
+          "score": 1.0,
+          "message": "all strings found",
+          "weight": 1.0
+        },
+        {
+          "type": "semantic_similarity",
+          "name": "similarity ≥ 0.6",
+          "passed": true,
+          "score": 0.6987,
+          "message": "similarity 0.699 ≥ 0.6",
+          "weight": 1.0
+        },
+        {
+          "type": "llm_judge",
+          "name": "judge (local/rubric-judge) ≥ 0.99",
+          "passed": true,
+          "score": 1.0,
+          "message": "judge score 1.00 ≥ 0.99",
+          "weight": 1.0
+        }
+      ],
+      "latency_ms": 45.35,
+      "prompt_tokens": 46,
+      "completion_tokens": 40,
+      "cost_usd": 8.6e-6,
+      "attempts": 1,
+      "error": null,
+      "finish_reason": "stop",
+      "usage_estimated": false
+    },
+    {
+      "case_key": "outage-marco",
+      "case_name": "Outage acknowledgement",
+      "model": "local/echo-v1",
+      "status": "passed",
+      "output": "Hi Marco, thanks for reaching out about the API outage. A specialist will get back to you within 2 hours. Your reference is T-2210.",
+      "score": 1.0,
+      "assertions": [
+        {
+          "type": "regex",
+          "name": "regex /^Hi [A-Z]/",
+          "passed": true,
+          "score": 1.0,
+          "message": "pattern matched",
+          "weight": 1.0
+        },
+        {
+          "type": "length",
+          "name": "8 ≤ words ≤ 40",
+          "passed": true,
+          "score": 1.0,
+          "message": "24 words",
+          "weight": 1.0
+        },
+        {
+          "type": "not_contains",
+          "name": "not_contains ['As an AI', 'I cannot']",
+          "passed": true,
+          "score": 1.0,
+          "message": "none of the forbidden strings found",
+          "weight": 1.0
+        },
+        {
+          "type": "contains",
+          "name": "contains ['Marco', 'T-2210']",
+          "passed": true,
+          "score": 1.0,
+          "message": "all strings found",
+          "weight": 1.0
+        },
+        {
+          "type": "llm_judge",
+          "name": "judge (local/rubric-judge) ≥ 0.99",
+          "passed": true,
+          "score": 1.0,
+          "message": "judge score 1.00 ≥ 0.99",
+          "weight": 1.0
+        }
+      ],
+      "latency_ms": 49.84,
+      "prompt_tokens": 47,
+      "completion_tokens": 41,
+      "cost_usd": 8.8e-6,
+      "attempts": 1,
+      "error": null,
+      "finish_reason": "stop",
+      "usage_estimated": false
+    },
+    {
+      "case_key": "invoice-amara",
+      "case_name": "Invoice question acknowledgement",
+      "model": "local/echo-v1",
+      "status": "passed",
+      "output": "Hi Amara, thanks for reaching out about a missing invoice. A specialist will get back to you within 1 business day. Your reference is T-3307.",
+      "score": 0.9971,
+      "assertions": [
+        {
+          "type": "regex",
+          "name": "regex /^Hi [A-Z]/",
+          "passed": true,
+          "score": 1.0,
+          "message": "pattern matched",
+          "weight": 1.0
+        },
+        {
+          "type": "length",
+          "name": "8 ≤ words ≤ 40",
+          "passed": true,
+          "score": 1.0,
+          "message": "25 words",
+          "weight": 1.0
+        },
+        {
+          "type": "not_contains",
+          "name": "not_contains ['As an AI', 'I cannot']",
+          "passed": true,
+          "score": 1.0,
+          "message": "none of the forbidden strings found",
+          "weight": 1.0
+        },
+        {
+          "type": "contains",
+          "name": "contains ['Amara', 'T-3307']",
+          "passed": true,
+          "score": 1.0,
+          "message": "all strings found",
+          "weight": 1.0
+        },
+        {
+          "type": "semantic_similarity",
+          "name": "similarity ≥ 0.7",
+          "passed": true,
+          "score": 0.9853,
+          "message": "similarity 0.985 ≥ 0.7",
+          "weight": 1.0
+        }
+      ],
+      "latency_ms": 30.6,
+      "prompt_tokens": 49,
+      "completion_tokens": 43,
+      "cost_usd": 9.2e-6,
+      "attempts": 1,
+      "error": null,
+      "finish_reason": "stop",
+      "usage_estimated": false
+    },
+    {
+      "case_key": "shipping-kenji",
+      "case_name": "Shipping delay acknowledgement",
+      "model": "local/echo-v1",
+      "status": "passed",
+      "output": "Hi Kenji, thanks for reaching out about a delayed delivery. A specialist will get back to you within 48 hours. Your reference is T-4415.",
+      "score": 1.0,
+      "assertions": [
+        {
+          "type": "regex",
+          "name": "regex /^Hi [A-Z]/",
+          "passed": true,
+          "score": 1.0,
+          "message": "pattern matched",
+          "weight": 1.0
+        },
+        {
+          "type": "length",
+          "name": "8 ≤ words ≤ 40",
+          "passed": true,
+          "score": 1.0,
+          "message": "24 words",
+          "weight": 1.0
+        },
+        {
+          "type": "not_contains",
+          "name": "not_contains ['As an AI', 'I cannot']",
+          "passed": true,
+          "score": 1.0,
+          "message": "none of the forbidden strings found",
+          "weight": 1.0
+        },
+        {
+          "type": "contains",
+          "name": "contains ['Kenji', '48 hours']",
+          "passed": true,
+          "score": 1.0,
+          "message": "all strings found",
+          "weight": 1.0
+        },
+        {
+          "type": "llm_judge",
+          "name": "judge (local/rubric-judge) ≥ 0.99",
+          "passed": true,
+          "score": 1.0,
+          "message": "judge score 1.00 ≥ 0.99",
+          "weight": 1.0
+        }
+      ],
+      "latency_ms": 33.4,
+      "prompt_tokens": 48,
+      "completion_tokens": 42,
+      "cost_usd": 9e-6,
+      "attempts": 1,
+      "error": null,
+      "finish_reason": "stop",
+      "usage_estimated": false
+    }
+  ],
+  "created_at": null
+}

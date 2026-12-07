@@ -1,0 +1,389 @@
+# PromptSuite project file: model targets, versioned prompts and test suites.
+#
+#   promptsuite validate --config examples/promptsuite.yaml
+#   promptsuite run --config examples/promptsuite.yaml --suite ticket-triage --gate
+#
+# The same file seeds the server's demo data (python -m promptsuite.api.seed).
+# Every `local/*` model is a built-in deterministic model that runs offline, so this whole file
+# works with no API keys. Add hosted models with provider "openai" or "anthropic".
+version: 1
+
+models:
+  - name: local/classifier-v1
+    provider: local
+    provider_model: keyword-classifier-v1
+    description: Keyword classifier (current production model)
+    config: &classifier_v1
+      behaviour: keyword-classifier
+      latency_ms: 120
+      latency_jitter_ms: 40
+      default_label: other
+      labels:
+        billing: [refund, refunded, charge, charged, invoice, payment, billing, subscription, price, overcharged, receipt, card, paid]
+        technical: [error, crash, crashes, bug, broken, login, log in, password, app, loading, timeout, "500"]
+        shipping: [delivery, delivered, shipping, shipped, package, parcel, tracking, courier, arrive, arrived]
+        account: [account, email address, username, profile, delete my account, two-factor, 2fa, sign up]
+        other: [feedback, suggestion, partnership]
+
+  - name: local/classifier-v2
+    provider: local
+    provider_model: keyword-classifier-v2
+    description: Distilled classifier candidate (smaller vocabulary, adds rationales, slower, occasionally rate-limited)
+    config:
+      behaviour: keyword-classifier
+      latency_ms: 260
+      latency_jitter_ms: 120
+      error_rate: 0.08
+      error_kind: rate_limit
+      include_rationale: true
+      default_label: other
+      labels:
+        billing: [payment, billing, price, card, paid]
+        technical: [error, crash, crashes, bug, broken, login, log in, password, app, loading, timeout, "500"]
+        shipping: [delivery, delivered, shipping, shipped, package, parcel, tracking, courier, arrive, arrived]
+        account: [account, email address, username, profile, delete my account, two-factor, 2fa, sign up]
+        other: [feedback, suggestion, partnership]
+
+  - name: local/extractor-v1
+    provider: local
+    provider_model: json-extractor-v1
+    description: Regex-backed JSON extractor (current production model)
+    config:
+      behaviour: json-extractor
+      latency_ms: 150
+      latency_jitter_ms: 50
+
+  - name: local/extractor-v2
+    provider: local
+    provider_model: json-extractor-v2
+    description: Cheaper, faster extractor candidate (returns amounts as strings, sometimes wraps JSON in a code fence)
+    config:
+      behaviour: json-extractor
+      latency_ms: 90
+      latency_jitter_ms: 30
+      amount_as_string: true
+      code_fence_rate: 0.35
+      seed: extractor-v2
+
+  - name: local/echo-v1
+    provider: local
+    provider_model: echo-v1
+    description: Template echo model (renders the reply template verbatim)
+    config:
+      behaviour: echo
+      latency_ms: 40
+      latency_jitter_ms: 10
+
+  - name: local/echo-terse
+    provider: local
+    provider_model: echo-v1
+    description: Echo model with a 12-word output cap (simulates an over-eager max-length setting)
+    config:
+      behaviour: echo
+      latency_ms: 35
+      latency_jitter_ms: 10
+      max_words: 12
+
+  - name: local/rubric-judge
+    provider: local
+    provider_model: rubric-judge-v1
+    description: Deterministic LLM-as-judge stand-in that scores outputs against rubric criteria
+    config:
+      behaviour: rubric-judge
+      latency_ms: 25
+
+prompts:
+  - slug: support-ticket-classifier
+    name: Support ticket classifier
+    description: Routes inbound support tickets to the right queue.
+    versions:
+      - message: Initial version
+        system_template: |
+          You are a support triage assistant. Classify the customer ticket into exactly one label.
+          Labels: billing, technical, shipping, account, other
+          Respond with only the label.
+        user_template: "<input>{{ ticket }}</input>"
+        temperature: 0
+      - message: Return JSON with a confidence score
+        system_template: |
+          You are a support triage assistant. Classify the customer ticket into exactly one label.
+          Labels: billing, technical, shipping, account, other
+          Respond in JSON with the keys "label" and "confidence" (0-1).
+        user_template: "<input>{{ ticket }}</input>"
+        temperature: 0
+        max_tokens: 120
+      - message: Tighten instructions and simplify the label set
+        system_template: |
+          You are a support triage assistant for Acme. Pick the single best queue for the ticket.
+          Labels: billing, technical, account, other
+          Respond in JSON with the keys "label" and "confidence" (0-1). Never add commentary.
+        user_template: "<input>{{ ticket }}</input>"
+        temperature: 0
+        max_tokens: 120
+
+  - slug: order-extractor
+    name: Order detail extractor
+    description: Pulls structured order details out of free-text customer emails.
+    versions:
+      - message: Initial version
+        system_template: |
+          Extract the order details from the customer message.
+          Fields: order_id, email, amount, currency
+          Return only a JSON object. Use null for missing fields.
+        user_template: "<input>{{ message }}</input>"
+        temperature: 0
+      - message: Also extract the order date
+        system_template: |
+          Extract the order details from the customer message.
+          Fields: order_id, email, amount, currency, date
+          Return only a JSON object. Use null for missing fields. Dates are ISO 8601.
+        user_template: "<input>{{ message }}</input>"
+        temperature: 0
+
+  - slug: support-acknowledgement
+    name: Support acknowledgement reply
+    description: First-touch acknowledgement sent when a ticket is opened.
+    versions:
+      - message: Initial version
+        user_template: "Hi {{ name }}, thanks for reaching out about {{ topic }}. A specialist will get back to you within {{ sla }}. Your reference is {{ ticket_id }}."
+
+suites:
+  - slug: ticket-triage
+    name: Ticket triage accuracy
+    description: Every ticket must land in the right queue, as valid JSON, fast and cheap.
+    prompt: support-ticket-classifier
+    prompt_version: 2
+    models: [local/classifier-v1]
+    concurrency: 4
+    timeout_ms: 5000
+    max_retries: 2
+    default_assertions:
+      - type: json_valid
+      - type: json_schema
+        schema:
+          type: object
+          required: [label, confidence]
+          properties:
+            label: { enum: [billing, technical, shipping, account, other] }
+            confidence: { type: number, minimum: 0, maximum: 1 }
+      - type: latency_ms
+        max: 450
+      - type: cost_usd
+        max: 0.0002
+    gate:
+      min_pass_rate: 0.9
+      max_error_rate: 0.05
+      max_new_failures: 0
+      max_score_drop: 0.05
+      max_latency_p95_increase_pct: 60
+      max_cost_increase_pct: 30
+    cases:
+      - key: refund-double-charge
+        name: Double charge refund request
+        tags: [billing]
+        variables: { ticket: "I was charged twice for my March subscription and need a refund." }
+        assertions: [{ type: exact, path: label, value: billing }]
+      - key: invoice-download
+        name: Invoice download
+        tags: [billing]
+        variables: { ticket: "Where can I download the invoice for order AC-20931? Accounting needs it today." }
+        assertions: [{ type: exact, path: label, value: billing }]
+      - key: card-declined
+        name: Card declined on upgrade
+        tags: [billing]
+        variables: { ticket: "My card was declined when I tried to upgrade the payment plan." }
+        assertions: [{ type: exact, path: label, value: billing }]
+      - key: app-crash
+        name: App crash on settings
+        tags: [technical]
+        variables: { ticket: "The app crashes every time I open the settings page." }
+        assertions: [{ type: exact, path: label, value: technical }]
+      - key: login-loop
+        name: Login loop after password reset
+        tags: [technical]
+        variables: { ticket: "I can't log in, it keeps saying my password is wrong after the reset." }
+        assertions: [{ type: exact, path: label, value: technical }]
+      - key: checkout-500
+        name: Checkout HTTP 500
+        tags: [technical]
+        variables: { ticket: "Checkout shows error 500 and then a timeout message." }
+        assertions: [{ type: exact, path: label, value: technical }]
+      - key: late-package
+        name: Package not arrived
+        tags: [shipping]
+        variables: { ticket: "My package hasn't arrived yet and the tracking page hasn't updated in 5 days." }
+        assertions: [{ type: exact, path: label, value: shipping }]
+      - key: wrong-address
+        name: Delivered to wrong address
+        tags: [shipping]
+        variables: { ticket: "The courier delivered my parcel to the wrong address." }
+        assertions: [{ type: exact, path: label, value: shipping }]
+      - key: change-email
+        name: Change account email
+        tags: [account]
+        variables: { ticket: "How do I change the email address on my account?" }
+        assertions: [{ type: exact, path: label, value: account }]
+      - key: delete-account
+        name: Account deletion
+        tags: [account]
+        variables: { ticket: "Please delete my account and all of my data." }
+        assertions: [{ type: exact, path: label, value: account }]
+      - key: two-factor-lost
+        name: Lost two-factor device
+        tags: [account]
+        variables: { ticket: "I lost my phone and can't get my two-factor codes to open my profile." }
+        assertions: [{ type: exact, path: label, value: account }]
+      - key: feature-suggestion
+        name: Feature suggestion
+        tags: [other]
+        variables: { ticket: "Just a suggestion: a dark mode would be lovely!" }
+        assertions: [{ type: exact, path: label, value: other }]
+      - key: shipping-fee-refund
+        name: Refund of an express shipping fee (known hard case)
+        tags: [billing, hard]
+        variables: { ticket: "I paid for express shipping but the delivery took two weeks. I want a refund of the shipping fee." }
+        assertions: [{ type: exact, path: label, value: billing }]
+
+  - slug: order-extraction
+    name: Order extraction
+    description: Structured extraction must be valid JSON that matches the schema, with exact IDs.
+    prompt: order-extractor
+    prompt_version: 1
+    models: [local/extractor-v1]
+    concurrency: 4
+    timeout_ms: 5000
+    default_assertions:
+      - type: json_valid
+      - type: json_schema
+        schema:
+          type: object
+          required: [order_id, email, amount, currency]
+          properties:
+            order_id: { type: [string, "null"], pattern: "^[A-Z]{2,5}-[0-9]{3,10}$" }
+            email: { type: [string, "null"] }
+            amount: { type: [number, "null"], minimum: 0 }
+            currency: { enum: [USD, EUR, GBP, INR, null] }
+      - type: latency_ms
+        max: 500
+      - type: token_count
+        max: 300
+    gate:
+      min_pass_rate: 0.85
+      max_new_failures: 0
+      max_score_drop: 0.05
+      max_latency_p95_increase_pct: 50
+      max_cost_increase_pct: 25
+    cases:
+      - key: usd-symbol
+        name: Dollar amount with symbol
+        variables: { message: "Hi, order AC-10293 was charged $49.99 but I never got it. Contact me at maria.lopez@example.com" }
+        assertions:
+          - { type: exact, path: order_id, value: AC-10293 }
+          - { type: exact, path: email, value: maria.lopez@example.com }
+          - { type: exact, path: currency, value: USD }
+      - key: eur-code
+        name: Euro amount with ISO code
+        variables: { message: "Refund request for ZX-55120: amount 120.00 EUR, please email jonas@example.de" }
+        assertions:
+          - { type: exact, path: order_id, value: ZX-55120 }
+          - { type: exact, path: currency, value: EUR }
+      - key: gbp-damaged
+        name: Pound amount, damaged item
+        variables: { message: "My order BK-7781 (£15.50) arrived damaged. Regards, Sam — sam.k@example.co.uk" }
+        assertions:
+          - { type: exact, path: order_id, value: BK-7781 }
+          - { type: exact, path: currency, value: GBP }
+      - key: inr-thousands
+        name: Rupee amount with thousands separator
+        variables: { message: "Can you check order QP-90001? I paid ₹2,499 last week. ravi@example.in" }
+        assertions:
+          - { type: exact, path: amount, value: "2499.0" }
+          - { type: exact, path: currency, value: INR }
+      - key: missing-order
+        name: No order number given
+        variables: { message: "No order number, sorry. You can reach me at lee@example.com" }
+        assertions:
+          - { type: exact, path: email, value: lee@example.com }
+          - { type: regex, pattern: '"order_id":\s*null' }
+      - key: usd-code-date
+        name: USD code with a date
+        variables: { message: "Order MX-3304 total 89 USD placed 2026-11-02, reach me at ana@example.mx" }
+        assertions:
+          - { type: exact, path: order_id, value: MX-3304 }
+          - { type: exact, path: email, value: ana@example.mx }
+      - key: double-charge
+        name: Double charge mention
+        variables: { message: "Charged twice for TT-0042: $19.00 and $19.00. Contact billing@startup.io" }
+        assertions:
+          - { type: exact, path: order_id, value: TT-0042 }
+          - { type: contains, path: email, value: startup.io }
+      - key: gift-order
+        name: Gift order
+        variables: { message: "Gift order GF-12345 for $250.00, sender tom@example.org" }
+        assertions:
+          - { type: exact, path: order_id, value: GF-12345 }
+          - { type: not_contains, value: "```" }
+
+  - slug: reply-quality
+    name: Acknowledgement reply quality
+    description: Replies must greet by name, include the SLA and reference, stay short, and satisfy the judge.
+    prompt: support-acknowledgement
+    models: [local/echo-v1]
+    concurrency: 4
+    timeout_ms: 5000
+    default_assertions:
+      - { type: regex, pattern: "^Hi [A-Z]" }
+      - { type: length, unit: words, min: 8, max: 40 }
+      - { type: not_contains, value: ["As an AI", "I cannot"] }
+    gate:
+      min_pass_rate: 0.8
+      max_new_failures: 0
+      max_score_drop: 0.1
+    cases:
+      - key: refund-priya
+        name: Refund acknowledgement
+        variables: { name: Priya, topic: your refund, sla: 24 hours, ticket_id: T-1042 }
+        assertions:
+          - { type: contains, value: [Priya, T-1042] }
+          - type: semantic_similarity
+            reference: "Hi Priya, thanks for contacting us about your refund. Someone from our team will reply within 24 hours. Reference T-1042."
+            threshold: 0.6
+          - type: llm_judge
+            model: local/rubric-judge
+            threshold: 0.99
+            rubric: |
+              - Greets the customer by name "Priya"
+              - States the response time "24 hours"
+              - Includes the ticket reference "T-1042"
+      - key: outage-marco
+        name: Outage acknowledgement
+        variables: { name: Marco, topic: the API outage, sla: 2 hours, ticket_id: T-2210 }
+        assertions:
+          - { type: contains, value: [Marco, T-2210] }
+          - type: llm_judge
+            model: local/rubric-judge
+            threshold: 0.99
+            rubric: |
+              - Greets the customer by name "Marco"
+              - States the response time "2 hours"
+              - Includes the ticket reference "T-2210"
+      - key: invoice-amara
+        name: Invoice question acknowledgement
+        variables: { name: Amara, topic: a missing invoice, sla: 1 business day, ticket_id: T-3307 }
+        assertions:
+          - { type: contains, value: [Amara, T-3307] }
+          - type: semantic_similarity
+            reference: "Hi Amara, thanks for reaching out about a missing invoice. A specialist will get back to you within 1 business day. Reference T-3307."
+            threshold: 0.7
+      - key: shipping-kenji
+        name: Shipping delay acknowledgement
+        variables: { name: Kenji, topic: a delayed delivery, sla: 48 hours, ticket_id: T-4415 }
+        assertions:
+          - { type: contains, value: [Kenji, "48 hours"] }
+          - type: llm_judge
+            model: local/rubric-judge
+            threshold: 0.99
+            rubric: |
+              - Greets the customer by name "Kenji"
+              - States the response time "48 hours"
+              - Includes the ticket reference "T-4415"

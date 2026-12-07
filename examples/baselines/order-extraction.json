@@ -1,0 +1,547 @@
+{
+  "run_id": null,
+  "suite": "order-extraction",
+  "prompt_version": 1,
+  "models": [
+    "local/extractor-v1"
+  ],
+  "results": [
+    {
+      "case_key": "usd-symbol",
+      "case_name": "Dollar amount with symbol",
+      "model": "local/extractor-v1",
+      "status": "passed",
+      "output": "{\"order_id\": \"AC-10293\", \"email\": \"maria.lopez@example.com\", \"amount\": 49.99, \"currency\": \"USD\"}",
+      "score": 1.0,
+      "assertions": [
+        {
+          "type": "json_valid",
+          "name": "json_valid",
+          "passed": true,
+          "score": 1.0,
+          "message": "valid JSON",
+          "weight": 1.0
+        },
+        {
+          "type": "json_schema",
+          "name": "json_schema",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches schema",
+          "weight": 1.0
+        },
+        {
+          "type": "latency_ms",
+          "name": "latency ≤ 500 ms",
+          "passed": true,
+          "score": 1.0,
+          "message": "108 ms ≤ 500 ms",
+          "weight": 1.0
+        },
+        {
+          "type": "token_count",
+          "name": "total tokens ≤ 300",
+          "passed": true,
+          "score": 1.0,
+          "message": "148 total tokens ≤ 300",
+          "weight": 1.0
+        },
+        {
+          "type": "exact",
+          "name": "exact @ order_id = 'AC-10293'",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches",
+          "weight": 1.0
+        },
+        {
+          "type": "exact",
+          "name": "exact @ email = 'maria.lopez@example.com'",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches",
+          "weight": 1.0
+        },
+        {
+          "type": "exact",
+          "name": "exact @ currency = 'USD'",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches",
+          "weight": 1.0
+        }
+      ],
+      "latency_ms": 107.81,
+      "prompt_tokens": 99,
+      "completion_tokens": 49,
+      "cost_usd": 0.000246,
+      "attempts": 1,
+      "error": null,
+      "finish_reason": "stop",
+      "usage_estimated": false
+    },
+    {
+      "case_key": "eur-code",
+      "case_name": "Euro amount with ISO code",
+      "model": "local/extractor-v1",
+      "status": "passed",
+      "output": "{\"order_id\": \"ZX-55120\", \"email\": \"jonas@example.de\", \"amount\": 120.0, \"currency\": \"EUR\"}",
+      "score": 1.0,
+      "assertions": [
+        {
+          "type": "json_valid",
+          "name": "json_valid",
+          "passed": true,
+          "score": 1.0,
+          "message": "valid JSON",
+          "weight": 1.0
+        },
+        {
+          "type": "json_schema",
+          "name": "json_schema",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches schema",
+          "weight": 1.0
+        },
+        {
+          "type": "latency_ms",
+          "name": "latency ≤ 500 ms",
+          "passed": true,
+          "score": 1.0,
+          "message": "192 ms ≤ 500 ms",
+          "weight": 1.0
+        },
+        {
+          "type": "token_count",
+          "name": "total tokens ≤ 300",
+          "passed": true,
+          "score": 1.0,
+          "message": "137 total tokens ≤ 300",
+          "weight": 1.0
+        },
+        {
+          "type": "exact",
+          "name": "exact @ order_id = 'ZX-55120'",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches",
+          "weight": 1.0
+        },
+        {
+          "type": "exact",
+          "name": "exact @ currency = 'EUR'",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches",
+          "weight": 1.0
+        }
+      ],
+      "latency_ms": 192.45,
+      "prompt_tokens": 91,
+      "completion_tokens": 46,
+      "cost_usd": 0.000229,
+      "attempts": 1,
+      "error": null,
+      "finish_reason": "stop",
+      "usage_estimated": false
+    },
+    {
+      "case_key": "gbp-damaged",
+      "case_name": "Pound amount, damaged item",
+      "model": "local/extractor-v1",
+      "status": "passed",
+      "output": "{\"order_id\": \"BK-7781\", \"email\": \"sam.k@example.co.uk\", \"amount\": 15.5, \"currency\": \"GBP\"}",
+      "score": 1.0,
+      "assertions": [
+        {
+          "type": "json_valid",
+          "name": "json_valid",
+          "passed": true,
+          "score": 1.0,
+          "message": "valid JSON",
+          "weight": 1.0
+        },
+        {
+          "type": "json_schema",
+          "name": "json_schema",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches schema",
+          "weight": 1.0
+        },
+        {
+          "type": "latency_ms",
+          "name": "latency ≤ 500 ms",
+          "passed": true,
+          "score": 1.0,
+          "message": "197 ms ≤ 500 ms",
+          "weight": 1.0
+        },
+        {
+          "type": "token_count",
+          "name": "total tokens ≤ 300",
+          "passed": true,
+          "score": 1.0,
+          "message": "143 total tokens ≤ 300",
+          "weight": 1.0
+        },
+        {
+          "type": "exact",
+          "name": "exact @ order_id = 'BK-7781'",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches",
+          "weight": 1.0
+        },
+        {
+          "type": "exact",
+          "name": "exact @ currency = 'GBP'",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches",
+          "weight": 1.0
+        }
+      ],
+      "latency_ms": 196.72,
+      "prompt_tokens": 95,
+      "completion_tokens": 48,
+      "cost_usd": 0.000239,
+      "attempts": 1,
+      "error": null,
+      "finish_reason": "stop",
+      "usage_estimated": false
+    },
+    {
+      "case_key": "inr-thousands",
+      "case_name": "Rupee amount with thousands separator",
+      "model": "local/extractor-v1",
+      "status": "passed",
+      "output": "{\"order_id\": \"QP-90001\", \"email\": \"ravi@example.in\", \"amount\": 2499.0, \"currency\": \"INR\"}",
+      "score": 1.0,
+      "assertions": [
+        {
+          "type": "json_valid",
+          "name": "json_valid",
+          "passed": true,
+          "score": 1.0,
+          "message": "valid JSON",
+          "weight": 1.0
+        },
+        {
+          "type": "json_schema",
+          "name": "json_schema",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches schema",
+          "weight": 1.0
+        },
+        {
+          "type": "latency_ms",
+          "name": "latency ≤ 500 ms",
+          "passed": true,
+          "score": 1.0,
+          "message": "105 ms ≤ 500 ms",
+          "weight": 1.0
+        },
+        {
+          "type": "token_count",
+          "name": "total tokens ≤ 300",
+          "passed": true,
+          "score": 1.0,
+          "message": "134 total tokens ≤ 300",
+          "weight": 1.0
+        },
+        {
+          "type": "exact",
+          "name": "exact @ amount = '2499.0'",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches",
+          "weight": 1.0
+        },
+        {
+          "type": "exact",
+          "name": "exact @ currency = 'INR'",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches",
+          "weight": 1.0
+        }
+      ],
+      "latency_ms": 104.79,
+      "prompt_tokens": 89,
+      "completion_tokens": 45,
+      "cost_usd": 0.000224,
+      "attempts": 1,
+      "error": null,
+      "finish_reason": "stop",
+      "usage_estimated": false
+    },
+    {
+      "case_key": "missing-order",
+      "case_name": "No order number given",
+      "model": "local/extractor-v1",
+      "status": "passed",
+      "output": "{\"order_id\": null, \"email\": \"lee@example.com\", \"amount\": null, \"currency\": null}",
+      "score": 1.0,
+      "assertions": [
+        {
+          "type": "json_valid",
+          "name": "json_valid",
+          "passed": true,
+          "score": 1.0,
+          "message": "valid JSON",
+          "weight": 1.0
+        },
+        {
+          "type": "json_schema",
+          "name": "json_schema",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches schema",
+          "weight": 1.0
+        },
+        {
+          "type": "latency_ms",
+          "name": "latency ≤ 500 ms",
+          "passed": true,
+          "score": 1.0,
+          "message": "139 ms ≤ 500 ms",
+          "weight": 1.0
+        },
+        {
+          "type": "token_count",
+          "name": "total tokens ≤ 300",
+          "passed": true,
+          "score": 1.0,
+          "message": "120 total tokens ≤ 300",
+          "weight": 1.0
+        },
+        {
+          "type": "exact",
+          "name": "exact @ email = 'lee@example.com'",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches",
+          "weight": 1.0
+        },
+        {
+          "type": "regex",
+          "name": "regex /\"order_id\":\\s*null/",
+          "passed": true,
+          "score": 1.0,
+          "message": "pattern matched",
+          "weight": 1.0
+        }
+      ],
+      "latency_ms": 138.59,
+      "prompt_tokens": 84,
+      "completion_tokens": 36,
+      "cost_usd": 0.000192,
+      "attempts": 1,
+      "error": null,
+      "finish_reason": "stop",
+      "usage_estimated": false
+    },
+    {
+      "case_key": "usd-code-date",
+      "case_name": "USD code with a date",
+      "model": "local/extractor-v1",
+      "status": "passed",
+      "output": "{\"order_id\": \"MX-3304\", \"email\": \"ana@example.mx\", \"amount\": 89.0, \"currency\": \"USD\"}",
+      "score": 1.0,
+      "assertions": [
+        {
+          "type": "json_valid",
+          "name": "json_valid",
+          "passed": true,
+          "score": 1.0,
+          "message": "valid JSON",
+          "weight": 1.0
+        },
+        {
+          "type": "json_schema",
+          "name": "json_schema",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches schema",
+          "weight": 1.0
+        },
+        {
+          "type": "latency_ms",
+          "name": "latency ≤ 500 ms",
+          "passed": true,
+          "score": 1.0,
+          "message": "193 ms ≤ 500 ms",
+          "weight": 1.0
+        },
+        {
+          "type": "token_count",
+          "name": "total tokens ≤ 300",
+          "passed": true,
+          "score": 1.0,
+          "message": "134 total tokens ≤ 300",
+          "weight": 1.0
+        },
+        {
+          "type": "exact",
+          "name": "exact @ order_id = 'MX-3304'",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches",
+          "weight": 1.0
+        },
+        {
+          "type": "exact",
+          "name": "exact @ email = 'ana@example.mx'",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches",
+          "weight": 1.0
+        }
+      ],
+      "latency_ms": 192.62,
+      "prompt_tokens": 90,
+      "completion_tokens": 44,
+      "cost_usd": 0.000222,
+      "attempts": 1,
+      "error": null,
+      "finish_reason": "stop",
+      "usage_estimated": false
+    },
+    {
+      "case_key": "double-charge",
+      "case_name": "Double charge mention",
+      "model": "local/extractor-v1",
+      "status": "passed",
+      "output": "{\"order_id\": \"TT-0042\", \"email\": \"billing@startup.io\", \"amount\": 19.0, \"currency\": \"USD\"}",
+      "score": 1.0,
+      "assertions": [
+        {
+          "type": "json_valid",
+          "name": "json_valid",
+          "passed": true,
+          "score": 1.0,
+          "message": "valid JSON",
+          "weight": 1.0
+        },
+        {
+          "type": "json_schema",
+          "name": "json_schema",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches schema",
+          "weight": 1.0
+        },
+        {
+          "type": "latency_ms",
+          "name": "latency ≤ 500 ms",
+          "passed": true,
+          "score": 1.0,
+          "message": "173 ms ≤ 500 ms",
+          "weight": 1.0
+        },
+        {
+          "type": "token_count",
+          "name": "total tokens ≤ 300",
+          "passed": true,
+          "score": 1.0,
+          "message": "136 total tokens ≤ 300",
+          "weight": 1.0
+        },
+        {
+          "type": "exact",
+          "name": "exact @ order_id = 'TT-0042'",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches",
+          "weight": 1.0
+        },
+        {
+          "type": "contains",
+          "name": "contains @ email 'startup.io'",
+          "passed": true,
+          "score": 1.0,
+          "message": "all strings found",
+          "weight": 1.0
+        }
+      ],
+      "latency_ms": 172.88,
+      "prompt_tokens": 91,
+      "completion_tokens": 45,
+      "cost_usd": 0.000226,
+      "attempts": 1,
+      "error": null,
+      "finish_reason": "stop",
+      "usage_estimated": false
+    },
+    {
+      "case_key": "gift-order",
+      "case_name": "Gift order",
+      "model": "local/extractor-v1",
+      "status": "passed",
+      "output": "{\"order_id\": \"GF-12345\", \"email\": \"tom@example.org\", \"amount\": 250.0, \"currency\": \"USD\"}",
+      "score": 1.0,
+      "assertions": [
+        {
+          "type": "json_valid",
+          "name": "json_valid",
+          "passed": true,
+          "score": 1.0,
+          "message": "valid JSON",
+          "weight": 1.0
+        },
+        {
+          "type": "json_schema",
+          "name": "json_schema",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches schema",
+          "weight": 1.0
+        },
+        {
+          "type": "latency_ms",
+          "name": "latency ≤ 500 ms",
+          "passed": true,
+          "score": 1.0,
+          "message": "158 ms ≤ 500 ms",
+          "weight": 1.0
+        },
+        {
+          "type": "token_count",
+          "name": "total tokens ≤ 300",
+          "passed": true,
+          "score": 1.0,
+          "message": "129 total tokens ≤ 300",
+          "weight": 1.0
+        },
+        {
+          "type": "exact",
+          "name": "exact @ order_id = 'GF-12345'",
+          "passed": true,
+          "score": 1.0,
+          "message": "matches",
+          "weight": 1.0
+        },
+        {
+          "type": "not_contains",
+          "name": "not_contains '```'",
+          "passed": true,
+          "score": 1.0,
+          "message": "none of the forbidden strings found",
+          "weight": 1.0
+        }
+      ],
+      "latency_ms": 157.57,
+      "prompt_tokens": 84,
+      "completion_tokens": 45,
+      "cost_usd": 0.000219,
+      "attempts": 1,
+      "error": null,
+      "finish_reason": "stop",
+      "usage_estimated": false
+    }
+  ],
+  "created_at": null
+}
