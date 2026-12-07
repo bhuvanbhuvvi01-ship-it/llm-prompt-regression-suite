@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "promptsuite"
+version = "1.0.0"
+description = "LLM prompt regression & evaluation suite: versioned prompts, deterministic assertions, baselines and CI gates"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = [
+  "httpx>=0.28",
+  "jsonschema>=4.23",
+  "PyYAML>=6.0",
+  "pydantic>=2.10",
+]
+
+[project.optional-dependencies]
+server = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "psycopg[binary]>=3.2",
+  "SQLAlchemy>=2.0.36",
+  "alembic>=1.14",
+  "pydantic-settings>=2.6",
+  "email-validator>=2.2",
+  "PyJWT>=2.10",
+  "bcrypt>=4.2",
+]
+
+[project.scripts]
+promptsuite = "promptsuite.cli.main:main"
+
+[tool.setuptools.packages.find]
+include = ["promptsuite*"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+extend-exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "N", "ASYNC"]
+ignore = [
+  "E501",   # long user-facing strings are left to the formatter
+  "B008",   # FastAPI Depends() in defaults is idiomatic
+  "S311",   # random is used for retry jitter, not cryptography
+  "RUF001", # intentional typographic characters (–, ≤, ×) in user-facing text
+  "RUF002",
+  "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S107", "S108", "S314", "ASYNC"]  # S314: tests parse XML the code under test produced
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+exclude = ["alembic/versions", ".venv", "build"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["ignore::DeprecationWarning", "ignore:.*starlette.testclient.*"]
