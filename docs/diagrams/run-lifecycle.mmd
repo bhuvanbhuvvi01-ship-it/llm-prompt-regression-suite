@@ -1,0 +1,29 @@
+sequenceDiagram
+    autonumber
+    participant C as CLI / dashboard
+    participant API as FastAPI
+    participant DB as PostgreSQL
+    participant W as Worker
+    participant M as Model provider
+    C->>API: POST /api/suites/{slug}/runs
+    API->>DB: insert run (status=queued, frozen plan)
+    API-->>C: 202 Accepted {run}
+    loop every poll interval
+        W->>DB: SELECT ... FOR UPDATE SKIP LOCKED
+    end
+    W->>DB: status=running, heartbeat
+    par up to `concurrency` cases x models
+        W->>M: completion (timeout per call)
+        alt 429 / 5xx / timeout
+            M-->>W: retryable error
+            W->>W: backoff (Retry-After or exp. jitter)
+            W->>M: retry (max_retries)
+        end
+        M-->>W: output + usage tokens
+        W->>W: assertions, cost = tokens x pricing
+        W->>DB: insert result, completed_jobs++
+    end
+    W->>DB: compare vs pinned baseline, evaluate gate, status=completed
+    C->>API: GET /api/runs/{id} (poll) then /snapshot
+    C->>C: regression + gate, JUnit XML, Markdown
+    C-->>C: exit 0 (pass) or 1 (gate failed)

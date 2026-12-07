@@ -1,0 +1,32 @@
+flowchart LR
+    subgraph Clients
+        B[Browser dashboard]
+        CLI["promptsuite CLI<br/>(local or remote mode)"]
+        GHA[GitHub Action / CI]
+    end
+    subgraph Web["web · Next.js 16"]
+        UI[React pages<br/>SVG charts, diffs]
+        PX["/api/* same-origin proxy<br/>httpOnly session cookie"]
+    end
+    subgraph API["api · FastAPI"]
+        R[REST routers<br/>RBAC · rate limits · JSON errors]
+        S[Run service<br/>freezes plan]
+        W[Embedded worker thread<br/>SKIP LOCKED queue]
+        E[Engine<br/>templating · assertions · regression · gates · reports]
+    end
+    subgraph Providers
+        L[Built-in local models<br/>echo · classifier · extractor · judge]
+        O[OpenAI-compatible<br/>OpenAI · Ollama · vLLM · LM Studio]
+        A[Anthropic Messages]
+    end
+    PG[(PostgreSQL)]
+    B --> UI --> PX --> R
+    CLI -- Bearer pst_ token --> R
+    GHA --> CLI
+    CLI -. local mode .-> E
+    R --> S --> PG
+    W -- claim / persist / heartbeat --> PG
+    W --> E
+    E --> L
+    E --> O
+    E --> A
