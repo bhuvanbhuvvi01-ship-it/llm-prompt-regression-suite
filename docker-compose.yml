@@ -1,0 +1,91 @@
+# Full stack in one command:
+#   cp .env.example .env        # set POSTGRES_PASSWORD, JWT_SECRET, SEED_PASSWORD
+#   docker compose up --build -d
+# Demo data (real evaluation runs with the built-in local models; skips if data exists):
+#   docker compose --profile seed run --rm seed
+# Web: http://localhost:3500   API docs: http://localhost:4500/api/docs
+
+x-api: &api
+  build:
+    context: .
+    dockerfile: apps/api/Dockerfile
+  image: promptsuite-api:local
+  restart: unless-stopped
+  environment: &api-env
+    ENVIRONMENT: production
+    COOKIE_SECURE: "false" # plain HTTP on localhost; drop behind TLS
+    DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/promptsuite
+    JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+    CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3500}
+    EMBEDDED_WORKER: "true"
+    OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+    OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:-}
+    EMBEDDINGS_MODEL: ${EMBEDDINGS_MODEL:-}
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: promptsuite
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d promptsuite"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *api
+    restart: "no"
+    command: ["alembic", "upgrade", "head"]
+    healthcheck:
+      disable: true
+
+  api:
+    <<: *api
+    ports:
+      - "4500:4500"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  seed:
+    <<: *api
+    profiles: ["seed"]
+    restart: "no"
+    command: ["python", "-m", "promptsuite.api.seed"]
+    environment:
+      <<: *api-env
+      SEED_PASSWORD: ${SEED_PASSWORD:?set SEED_PASSWORD in .env}
+      SEED_API_TOKEN: ${SEED_API_TOKEN:-}
+    healthcheck:
+      disable: true
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    image: promptsuite-web:local
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:4500
+    ports:
+      - "3500:3500"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:

@@ -1,0 +1,43 @@
+# Ready-to-use example: gate pull requests on prompt regressions.
+#
+# Local mode (below) runs the suites straight from promptsuite.yaml with no server, comparing
+# against baseline snapshots committed to the repo. Refresh a baseline intentionally with:
+#   promptsuite run --config examples/promptsuite.yaml --suite <slug> --update-baseline --baseline examples/baselines/<slug>.json
+#
+# Remote mode instead runs on your PromptSuite server against the suite's pinned baseline:
+#   with: { suite: ticket-triage, api-url: ${{ vars.PROMPTSUITE_API_URL }}, token: ${{ secrets.PROMPTSUITE_TOKEN }} }
+name: Prompt regression gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: Gate · ${{ matrix.suite }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [ticket-triage, order-extraction, reply-quality]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run PromptSuite gate
+        uses: ./ # in another repository: bhuvanbhuvvi01-ship-it/llm-prompt-regression-suite@main
+        with:
+          suite: ${{ matrix.suite }}
+          config: examples/promptsuite.yaml
+          baseline: examples/baselines/${{ matrix.suite }}.json
+          junit: reports/${{ matrix.suite }}.xml
+          markdown: reports/${{ matrix.suite }}.md
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: promptsuite-${{ matrix.suite }}
+          path: reports/

@@ -1,0 +1,81 @@
+name: PromptSuite gate
+description: Run a PromptSuite test suite and fail the job when its regression gate fails. Emits JUnit XML and a Markdown job summary.
+branding:
+  icon: check-circle
+  color: blue
+
+inputs:
+  suite:
+    description: Suite slug to run
+    required: true
+  config:
+    description: Project file for local mode (ignored when api-url is set)
+    default: promptsuite.yaml
+  baseline:
+    description: "Local mode: baseline snapshot file. Remote mode: baseline run id (default: the suite's pinned baseline)"
+    default: ""
+  api-url:
+    description: PromptSuite server URL for remote mode
+    default: ""
+  token:
+    description: API token for remote mode (pass a secret)
+    default: ""
+  models:
+    description: "Space-separated model targets (default: the suite's models)"
+    default: ""
+  prompt-version:
+    description: "Prompt version to test (default: suite default)"
+    default: ""
+  junit:
+    description: Where to write JUnit XML
+    default: promptsuite-junit.xml
+  markdown:
+    description: Where to write the Markdown summary
+    default: promptsuite-summary.md
+  gate:
+    description: Fail the step when the gate fails
+    default: "true"
+  python-version:
+    description: Python used to install the CLI
+    default: "3.12"
+
+outputs:
+  exit-code:
+    description: "promptsuite exit code: 0 ok, 1 gate failed, 2 usage error, 3 run failed"
+    value: ${{ steps.run.outputs.exit-code }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Install promptsuite CLI
+      shell: bash
+      run: pip install --quiet "${{ github.action_path }}/apps/api"
+    - name: Run suite
+      id: run
+      shell: bash
+      env:
+        PROMPTSUITE_TOKEN: ${{ inputs.token }}
+        INPUT_SUITE: ${{ inputs.suite }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_BASELINE: ${{ inputs.baseline }}
+        INPUT_API_URL: ${{ inputs.api-url }}
+        INPUT_MODELS: ${{ inputs.models }}
+        INPUT_PROMPT_VERSION: ${{ inputs.prompt-version }}
+        INPUT_JUNIT: ${{ inputs.junit }}
+        INPUT_MARKDOWN: ${{ inputs.markdown }}
+        INPUT_GATE: ${{ inputs.gate }}
+      run: |
+        args=(run --suite "$INPUT_SUITE" --junit "$INPUT_JUNIT" --markdown "$INPUT_MARKDOWN")
+        if [ -n "$INPUT_API_URL" ]; then args+=(--api-url "$INPUT_API_URL"); else args+=(--config "$INPUT_CONFIG"); fi
+        if [ -n "$INPUT_BASELINE" ]; then args+=(--baseline "$INPUT_BASELINE"); fi
+        if [ -n "$INPUT_PROMPT_VERSION" ]; then args+=(--prompt-version "$INPUT_PROMPT_VERSION"); fi
+        for m in $INPUT_MODELS; do args+=(--model "$m"); done
+        if [ "$INPUT_GATE" = "true" ]; then args+=(--gate); fi
+        set +e
+        promptsuite "${args[@]}"
+        code=$?
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        exit $code

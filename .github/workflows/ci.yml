@@ -1,0 +1,192 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API · ruff · mypy · pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/api
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: prompts_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/prompts_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: apps/api/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: ruff check . && ruff format --check .
+      - name: Typecheck
+        run: mypy promptsuite tests
+      - name: Migrations match models
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/prompts_test
+          JWT_SECRET: ci-secret-ci-secret-ci-secret-ci-secret
+        run: |
+          alembic upgrade head
+          alembic check
+          alembic downgrade base
+      - name: Test
+        run: pytest -q
+
+  web:
+    name: Web · lint · typecheck · test · build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/web
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  dogfood:
+    name: Dogfood · CLI gate against the seeded server
+    runs-on: ubuntu-latest
+    needs: [api]
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: promptsuite
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/promptsuite
+      JWT_SECRET: ci-secret-ci-secret-ci-secret-ci-secret
+      SEED_PASSWORD: ci-demo-password
+      SEED_API_TOKEN: pst_ci-dogfood-token-not-a-secret
+      PROMPTSUITE_TOKEN: pst_ci-dogfood-token-not-a-secret
+      PROMPTSUITE_API_URL: http://127.0.0.1:4500
+      PYTHONPATH: ${{ github.workspace }}/apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: apps/api/requirements*.txt
+      - name: Install server (production requirements) and the CLI package
+        run: pip install -r apps/api/requirements.txt && pip install ./apps/api
+      - name: Migrate and seed (real runs with the built-in local models)
+        working-directory: apps/api
+        run: |
+          alembic upgrade head
+          python -m promptsuite.api.seed
+          python -m promptsuite.api.seed   # idempotent: must skip
+      - name: Start API with the embedded worker
+        working-directory: apps/api
+        run: |
+          nohup uvicorn promptsuite.api.main:app --host 0.0.0.0 --port 4500 > /tmp/api.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4500/health && break; sleep 1; done
+      - name: Gate passes for the production model (remote mode)
+        run: promptsuite run --suite ticket-triage --gate --junit reports/remote-ticket-triage.xml --markdown reports/remote-ticket-triage.md
+      - name: Gate fails for the regressed candidate model (expected exit 1)
+        run: |
+          set +e
+          promptsuite run --suite ticket-triage --model local/classifier-v2 --gate --junit reports/remote-candidate.xml --no-step-summary -q > /dev/null
+          code=$?
+          echo "exit code: $code"
+          test "$code" -eq 1
+      - name: Local mode against committed baselines
+        run: |
+          for suite in ticket-triage order-extraction reply-quality; do
+            promptsuite run --config examples/promptsuite.yaml --suite "$suite" --gate --baseline "examples/baselines/$suite.json" --junit "reports/local-$suite.xml" -q
+          done
+      - name: Local mode catches the prompt v3 regression (expected exit 1)
+        run: |
+          set +e
+          promptsuite run --config examples/promptsuite.yaml --suite ticket-triage --prompt-version 3 --gate --baseline examples/baselines/ticket-triage.json --no-step-summary -q > /dev/null
+          test $? -eq 1
+      - name: Validate JUnit XML
+        run: python -c "import glob, xml.etree.ElementTree as ET; [ET.parse(f) for f in glob.glob('reports/*.xml')]; print('ok')"
+      - name: API log
+        if: failure()
+        run: cat /tmp/api.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dogfood-reports
+          path: reports/
+
+  docker:
+    name: Docker images
+    runs-on: ubuntu-latest
+    needs: [api, web]
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        app: [api, web]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/${{ matrix.app }}/Dockerfile
+          push: false
+          load: true
+          tags: promptsuite-${{ matrix.app }}:ci
+          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
+      - name: Smoke test the API image (migrate, seed, /health on $PORT)
+        if: matrix.app == 'api'
+        run: |
+          docker network create ps
+          docker run -d --name pg --network ps -e POSTGRES_PASSWORD=pw -e POSTGRES_DB=promptsuite postgres:16-alpine
+          for i in $(seq 1 30); do docker exec pg pg_isready -U postgres && break; sleep 1; done
+          ENV="-e DATABASE_URL=postgresql://postgres:pw@pg:5432/promptsuite -e JWT_SECRET=ci-secret-ci-secret-ci-secret-ci-secret -e SEED_PASSWORD=ci-demo-password"
+          docker run --rm --network ps $ENV promptsuite-api:ci alembic upgrade head
+          docker run --rm --network ps $ENV promptsuite-api:ci python -m promptsuite.api.seed --no-runs
+          docker run -d --name api --network ps -p 8080:8080 -e PORT=8080 $ENV promptsuite-api:ci
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8080/health && exit 0; sleep 1; done
+          docker logs api; exit 1
+      - name: Smoke test the web image (/health on $PORT)
+        if: matrix.app == 'web'
+        run: |
+          docker run -d --name web -p 8081:8081 -e PORT=8081 promptsuite-web:ci
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8081/health && exit 0; sleep 1; done
+          docker logs web; exit 1
