@@ -91,6 +91,13 @@ def test_gate_passes_against_own_baseline_and_fails_on_regression(tmp_path: Path
     assert run_cli("--suite", "ticket-triage", "--prompt-version", "3", "--baseline", str(baseline)) == EXIT_OK
 
 
+def test_explicit_config_wins_over_api_url_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("PROMPTSUITE_API_URL", "http://127.0.0.1:1")
+    assert run_cli("--suite", "reply-quality") == EXIT_OK  # local mode, env ignored
+    monkeypatch.delenv("PROMPTSUITE_TOKEN", raising=False)
+    assert main(["run", "--suite", "reply-quality", "-q"]) == EXIT_USAGE  # env selects remote mode: token required
+
+
 def test_committed_example_baselines_pass(tmp_path: Path) -> None:
     for suite in ("ticket-triage", "order-extraction", "reply-quality"):
         assert run_cli("--suite", suite, "--gate", "--baseline", str(EXAMPLE_CONFIG.parent / "baselines" / f"{suite}.json")) == EXIT_OK, (

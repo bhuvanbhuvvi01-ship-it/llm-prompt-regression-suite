@@ -200,6 +200,9 @@ def _run_remote(args: argparse.Namespace) -> int:
 def cmd_run(args: argparse.Namespace) -> int:
     if args.api_url and args.config:
         raise CliError("use either --config (local mode) or --api-url (remote mode), not both")
+    # PROMPTSUITE_API_URL only selects remote mode when no project file was given explicitly.
+    if not args.api_url and not args.config:
+        args.api_url = os.environ.get("PROMPTSUITE_API_URL") or None
     if args.api_url:
         if args.update_baseline:
             raise CliError(
@@ -232,9 +235,7 @@ def build_parser() -> argparse.ArgumentParser:
     run = sub.add_parser("run", help="run a suite and optionally enforce its gate")
     run.add_argument("--suite", required=True, help="suite slug")
     run.add_argument("--config", help="project file for local mode (default: ./promptsuite.yaml)")
-    run.add_argument(
-        "--api-url", default=os.environ.get("PROMPTSUITE_API_URL"), help="server URL for remote mode (env PROMPTSUITE_API_URL)"
-    )
+    run.add_argument("--api-url", help="server URL for remote mode (default: env PROMPTSUITE_API_URL, unless --config is given)")
     run.add_argument("--token", help="API token for remote mode (prefer env PROMPTSUITE_TOKEN)")
     run.add_argument("--model", action="append", help="model target to run (repeatable; default: the suite's models)")
     run.add_argument("--prompt-version", type=int, help="prompt version to test (default: suite's pinned version or latest)")

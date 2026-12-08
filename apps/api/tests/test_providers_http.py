@@ -207,7 +207,8 @@ async def test_executor_retries_rate_limits_against_fake_servers() -> None:
         results = await executor.run([CaseSpec(key="k", name="k", variables={"x": 1}, assertions=[{"type": "json_valid"}])])
     assert [(r.model, r.status, r.attempts) for r in results] == [("openai/test", "passed", 2), ("anthropic/test", "passed", 2)]
     assert results[0].prompt_tokens == 20 and results[1].prompt_tokens == 18
-    assert delays[0] == 0.0  # Retry-After: 0 honoured
+    # Both targets retried once; the OpenAI 429 carried Retry-After: 0, the 529 used jittered backoff.
+    assert len(delays) == 2 and 0.0 in delays and max(delays) > 0
     assert an.requests[1]["messages"] == [{"role": "user", "content": "Return JSON for 1"}]
 
 

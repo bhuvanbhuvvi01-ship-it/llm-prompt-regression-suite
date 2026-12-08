@@ -186,6 +186,7 @@ export PROMPTSUITE_API_URL=https://promptsuite.example.com PROMPTSUITE_TOKEN=pst
 promptsuite run --suite ticket-triage --gate --junit junit.xml
 ```
 
+`PROMPTSUITE_API_URL` selects remote mode only when no `--config` is given, so a job can export it and still run local-mode checks.
 Exit codes: `0` passed (or no `--gate`), `1` gate failed, `2` usage/configuration error, `3` the run could not execute.
 In CI, `--gate` also records the commit (`GITHUB_SHA`/ref) on the run and appends the Markdown summary to the job summary.
 
@@ -326,7 +327,7 @@ Three services: **postgres**, **api** (`apps/api/Dockerfile`), **web** (`apps/we
 
 ## Testing
 
-- **API (pytest, 127 tests)** — every assertion type incl. JSON Schema, templating, token/cost math, similarity, word/line diffing, regression detection, gates, JUnit XML validity (parsed and counts cross-checked), Markdown, executor concurrency limits/retries/backoff/timeouts/cancellation/resume, local models, OpenAI + Anthropic adapters against fake HTTP servers (non-streaming, SSE streaming, usage, 429 with `Retry-After`, 5xx/529, mid-stream errors, timeouts), CLI exit codes in local and remote mode (against a live uvicorn server and worker), auth/RBAC/validation/structured errors, a real `429` per route group, worker claiming (SKIP LOCKED), stale-run recovery and resume, seed idempotency.
+- **API (pytest, 128 tests)** — every assertion type incl. JSON Schema, templating, token/cost math, similarity, word/line diffing, regression detection, gates, JUnit XML validity (parsed and counts cross-checked), Markdown, executor concurrency limits/retries/backoff/timeouts/cancellation/resume, local models, OpenAI + Anthropic adapters against fake HTTP servers (non-streaming, SSE streaming, usage, 429 with `Retry-After`, 5xx/529, mid-stream errors, timeouts), CLI exit codes in local and remote mode (against a live uvicorn server and worker), auth/RBAC/validation/structured errors, a real `429` per route group, worker claiming (SKIP LOCKED), stale-run recovery and resume, seed idempotency.
 - **Web (vitest)** — formatting/delta tone helpers, diff splitting, assertion labels, JSON editor validation, the API client (errors, 401 event, 204), and server-rendered components (side-by-side and line diffs, charts, badges).
 - **Static checks** — ruff (lint + format), mypy `--strict`, ESLint, `tsc --noEmit`, `alembic check` (migrations match models).
 
